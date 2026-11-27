@@ -13,7 +13,7 @@
     "09:00 AM",
     "10:00 AM",
     "11:00 AM",
-    "02:00 PM",
+    "01:00 PM",
     "03:00 PM",
     "04:00 PM"
   ];
@@ -42,6 +42,17 @@
   let appointments = [];
   let currentFilter = "all";
   let searchQuery = "";
+  let alertTimer = null;
+
+  // Helper: Generate next unique appointment ID (avoids duplicate IDs after cancellations)
+  function generateAppointmentId() {
+    const maxNum = appointments.reduce((max, app) => {
+      const match = /^APT-2026-(\d+)$/.exec(app.id || "");
+      const num = match ? parseInt(match[1], 10) : 0;
+      return num > max ? num : max;
+    }, 100);
+    return `APT-2026-${maxNum + 1}`;
+  }
 
   // Helper: Format today as YYYY-MM-DD
   function getTodayString(offsetDays = 0) {
@@ -97,9 +108,9 @@
         name: "Vikram Malhotra",
         email: "vikram.m@example.com",
         phone: "9988776655",
-        service: "Cardiology Checkup",
+        service: "General Checkup",
         date: tomorrow,
-        timeSlot: "02:00 PM",
+        timeSlot: "01:00 PM",
         status: "Confirmed",
         createdAt: new Date().toISOString()
       }
@@ -129,20 +140,43 @@
   }
 
   function showAlert(message, type = "success") {
+    if (alertTimer) {
+      clearTimeout(alertTimer);
+      alertTimer = null;
+    }
+
+    const iconClass = type === "success"
+      ? "bi-check-circle-fill text-success"
+      : "bi-exclamation-triangle-fill text-danger";
+
     alertContainer.innerHTML = `
       <div class="alert alert-${type} alert-dismissible fade show shadow-sm" role="alert">
-        <i class="bi ${type === "success" ? "bi-check-circle-fill text-success" : "bi-exclamation-triangle-fill text-danger"} me-2"></i>
-        ${message}
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        <i class="bi ${iconClass} me-2"></i>
+        <span>${escapeHtml(message)}</span>
+        <button type="button" class="btn-close" aria-label="Close"></button>
       </div>
     `;
 
-    setTimeout(() => {
+    const closeBtn = alertContainer.querySelector(".btn-close");
+    if (closeBtn) {
+      closeBtn.addEventListener("click", () => {
+        alertContainer.innerHTML = "";
+        if (alertTimer) {
+          clearTimeout(alertTimer);
+          alertTimer = null;
+        }
+      });
+    }
+
+    alertTimer = setTimeout(() => {
       const alert = alertContainer.querySelector(".alert");
       if (alert) {
         alert.classList.remove("show");
-        setTimeout(() => alert.remove(), 200);
+        setTimeout(() => {
+          if (alert.parentNode) alert.remove();
+        }, 200);
       }
+      alertTimer = null;
     }, 4500);
   }
 
@@ -214,8 +248,12 @@
       return true;
     });
 
-    // Sort by date then slot
-    filtered.sort((a, b) => (a.date + a.timeSlot).localeCompare(b.date + b.timeSlot));
+    // Sort chronologically by date, then by TIME_SLOTS order
+    filtered.sort((a, b) => {
+      const dateCmp = a.date.localeCompare(b.date);
+      if (dateCmp !== 0) return dateCmp;
+      return TIME_SLOTS.indexOf(a.timeSlot) - TIME_SLOTS.indexOf(b.timeSlot);
+    });
 
     appointmentsListEl.innerHTML = "";
 
@@ -237,8 +275,8 @@
         <div class="d-flex justify-content-between align-items-start gap-2">
           <div>
             <div class="d-flex align-items-center gap-2 mb-1">
-              <span class="apt-token">${app.id}</span>
-              <span class="service-pill">${app.service}</span>
+              <span class="apt-token">${escapeHtml(app.id)}</span>
+              <span class="service-pill">${escapeHtml(app.service)}</span>
               <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size:0.65rem">Confirmed</span>
             </div>
             <div class="apt-name">${escapeHtml(app.name)}</div>
@@ -247,12 +285,12 @@
               <span><i class="bi bi-envelope me-1"></i>${escapeHtml(app.email)}</span>
             </div>
             <div class="mt-2 fw-semibold" style="font-size: 0.88rem;">
-              <span class="text-primary me-3"><i class="bi bi-calendar-date me-1"></i>${app.date}</span>
-              <span class="text-dark"><i class="bi bi-clock me-1"></i>${app.timeSlot}</span>
+              <span class="text-primary me-3"><i class="bi bi-calendar-date me-1"></i>${escapeHtml(app.date)}</span>
+              <span class="text-dark"><i class="bi bi-clock me-1"></i>${escapeHtml(app.timeSlot)}</span>
             </div>
           </div>
           <div>
-            <button class="btn btn-outline-danger btn-sm cancel-btn" data-id="${app.id}" title="Cancel booking">
+            <button class="btn btn-outline-danger btn-sm cancel-btn" data-id="${escapeHtml(app.id)}" title="Cancel booking">
               <i class="bi bi-trash3 me-1"></i>Cancel
             </button>
           </div>
@@ -310,6 +348,11 @@
       return;
     }
 
+    if (!/^\d{10}$/.test(phone)) {
+      showAlert("Please enter a valid 10-digit phone number.", "danger");
+      return;
+    }
+
     if (!date) {
       showAlert("Please select an appointment date.", "danger");
       return;
@@ -335,7 +378,7 @@
     }
 
     // Create New Appointment Record
-    const newId = "APT-2026-" + String(appointments.length + 101);
+    const newId = generateAppointmentId();
     const newAppointment = {
       id: newId,
       name,

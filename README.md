@@ -52,7 +52,7 @@ This project provides a simple digital interface where users can select open slo
 
 ## Frontend Overview (Glimpse)
 
-The frontend is built using React.js and Bootstrap. It runs completely in the browser without needing a separate backend server.
+The frontend is built using HTML5, CSS3, JavaScript (ES6+), and Bootstrap 5. It runs completely in the browser without needing a separate backend server.
 
 ### 1. Booking Form
 - **Inputs:** Name, Email, Phone, Service dropdown (e.g. General Consultation, Dental Checkup).
@@ -84,10 +84,9 @@ User enters details -> Selects date & slot -> App validates slot availability
 
 ## Tech Stack
 
-- **Frontend:** HTML5, CSS3, JavaScript (ES6+), React.js (`useState`, `useEffect`)
-- **Styling:** Bootstrap 5 & custom CSS (`style.css`)
-- **Storage:** Browser `localStorage`
-- **Full-Stack Architecture (Planned):** Node.js, Express.js REST APIs, MongoDB with Mongoose
+- **Frontend:** HTML5, CSS3, JavaScript (ES6+), Bootstrap 5
+- **Storage:** Browser `localStorage` (frontend-only mode)
+- **Full-Stack Architecture (Planned / Future Scope):** Node.js, Express.js REST APIs, MongoDB with Mongoose
 - **Tools:** VS Code, Git & GitHub
 
 ---

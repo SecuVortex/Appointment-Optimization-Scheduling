@@ -42,3 +42,4 @@ server.listen(PORT, () => {
   console.log(`Appointment Optimization & Scheduling System running at:`);
   console.log(`> http://localhost:${PORT}`);
 });
+
