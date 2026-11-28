@@ -1,20 +1,30 @@
 {
   "name": "appointment-optimization-scheduling",
   "version": "1.0.0",
+  "private": true,
+  "type": "module",
   "description": "Appointment Optimization & Scheduling System - GLA University Mini Project 1",
-  "main": "server.js",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node server.js"
+    "dev": "vite --port 3000",
+    "start": "vite --port 3000",
+    "build": "vite build",
+    "preview": "vite preview --port 3000"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.2.1",
+    "vite": "^4.5.5"
   },
   "keywords": [
+    "react",
     "appointment-scheduling",
     "slot-optimization",
     "localstorage",
-    "javascript",
     "gla-university"
   ],
   "author": "SecuVortex",
   "license": "MIT"
 }
-
